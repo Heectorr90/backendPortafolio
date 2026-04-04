@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -19,8 +20,10 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => $request->password,
+            'password' => Hash::make($request->password),
         ]);
+        // Asignar rol de lector por defecto
+        $user->assignRole('lector');
 
         return response()->json(['message' => 'Usuario creado']);
     }
@@ -45,9 +48,7 @@ class AuthController extends Controller
             'user' => auth('api')->user()
         ]);
     }
-    /**
-     * Obtiene el usuario autenticado.
-     */
+
     public function me()
     {
         return response()->json(Auth::guard('api')->user());
@@ -55,7 +56,7 @@ class AuthController extends Controller
 
     public function logout()
     {
-        auth()->logout();
+        auth('api')->logout();
 
         return response()->json([
             'message' => 'Sesión cerrada correctamente'
